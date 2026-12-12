@@ -1,100 +1,19 @@
-import * as THREE from 'three';
 import './style.css';
-
-const mount = document.querySelector('#game');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9eaeaa);
-scene.fog = new THREE.Fog(0x9eaeaa, 18, 65);
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 1.7, 8);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-mount.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdcecff, 0x394333, 2.1));
-const sun = new THREE.DirectionalLight(0xffe4bd, 2.2);
-sun.position.set(-8, 15, 8); sun.castShadow = true; scene.add(sun);
-
-const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({ color, roughness });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100), mat(0x59634a));
-ground.rotation.x = -Math.PI/2; ground.position.y = -0.06; ground.receiveShadow = true; scene.add(ground);
-const grid = new THREE.GridHelper(100, 50, 0x65745b, 0x65745b); grid.position.y = -0.045; scene.add(grid);
-
-function box(x,y,z,sx,sy,sz,color) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), mat(color));
-  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
-}
-// Training yard, barriers and industrial structures
-for(let i=-2;i<=2;i++) {
-  box(i*7,1,-15,4,2,1,0x58645a);
-  box(i*7,1,17,4,2,1,0x58645a);
-}
-box(-12,2,-5,3,4,3,0x66716a); box(12,2,-10,3,4,3,0x66716a);
-for(let i=0;i<8;i++) {
-  const x=(i%4)*7-10, z=-7-Math.floor(i/4)*11;
-  box(x,0.7,z,2.5,1.4,1.2,0x777c68);
-}
-const targets=[];
-function makeTarget(x,z) {
-  const g=new THREE.Group(); g.position.set(x,0,z);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.65,1.05,.38),mat(0x455b45));
-  body.position.y=1.05; body.castShadow=true; g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0xb98c6a));
-  head.position.y=1.78; head.castShadow=true; g.add(head);
-  const badge=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.04),mat(0xd7b84f)); badge.position.set(0,1.2,.21); g.add(badge);
-  g.userData.alive=true; scene.add(g); targets.push(g);
-}
-[[-7,-9],[0,-12],[7,-10],[-10,-23],[-2,-25],[7,-22],[12,-30]].forEach(([x,z])=>makeTarget(x,z));
-
-const keys=new Set(); let score=0, ammo=12, health=100, started=false, reloading=false;
-const scoreEl=document.querySelector('#score'), ammoEl=document.querySelector('#ammo'), healthEl=document.querySelector('#health'), msg=document.querySelector('#message');
-function updateHud(){scoreEl.textContent=score;ammoEl.textContent=ammo+' / 12';healthEl.textContent=health;}
-function shoot(){
- if(!started || reloading) return;
- if(ammo<=0){msg.textContent='O‘Q QOLMADI — RELOAD';return;}
- ammo--; updateHud(); msg.textContent=''; 
- const ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(0,0),camera);
- const alive=targets.filter(t=>t.userData.alive);
- const hits=ray.intersectObjects(alive.flatMap(t=>t.children),false);
- if(hits.length){
-   let target=hits[0].object.parent;
-   if(!target.userData.alive) target=hits[0].object.parent.parent;
-   if(target?.userData?.alive){target.userData.alive=false;scene.remove(target);score++;updateHud();msg.textContent='NISHON YO‘Q QILINDI';}
- } else {msg.textContent='NISHONGA TEGMADI';}
-}
-function reload(){
- if(!started || reloading || ammo===12)return;
- reloading=true;msg.textContent='QAYTA O‘QLANMOQDA...';
- setTimeout(()=>{ammo=12;reloading=false;updateHud();msg.textContent='TAYYOR!';},1100);
-}
-document.querySelector('#shoot').addEventListener('pointerdown',shoot);
-document.querySelector('#reload').addEventListener('pointerdown',reload);
-document.querySelector('#startBtn').addEventListener('click',()=>{started=true;document.querySelector('#start').classList.add('hidden');msg.textContent='BARCHA NISHONLARNI TOPING';});
-document.querySelectorAll('[data-key]').forEach(b=>{
- const k=b.dataset.key;
- b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.classList.add('pressed');});
- const up=()=>{keys.delete(k);b.classList.remove('pressed');};
- b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
-});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d'].includes(k))keys.add(k);if(k===' ')shoot();if(k==='r')reload();});
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-let last=performance.now();
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.04);last=now;
- if(started){
-  const speed=5*dt;
-  if(keys.has('w'))camera.position.z-=speed;
-  if(keys.has('s'))camera.position.z+=speed;
-  if(keys.has('a'))camera.position.x-=speed;
-  if(keys.has('d'))camera.position.x+=speed;
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-14,14);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-32,12);
- }
- renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const canvas=document.querySelector('#board'),ctx=canvas.getContext('2d');
+const scoreEl=document.querySelector('#score'),bestEl=document.querySelector('#best'),statusEl=document.querySelector('#status'),levelEl=document.querySelector('#level'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start'),pauseBtn=document.querySelector('#pause');
+const CELLS=20;let snake,direction,nextDirection,food,score,running=false,paused=false,timer,cell=0,best=Number(localStorage.getItem('iloncha-best')||0);bestEl.textContent=best;
+function resize(){const width=Math.min(canvas.parentElement.clientWidth,560),dpr=Math.min(devicePixelRatio||1,2);canvas.style.width=width+'px';canvas.style.height=width+'px';canvas.width=Math.round(width*dpr);canvas.height=Math.round(width*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cell=width/CELLS;draw();}
+function reset(){snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];direction={x:1,y:0};nextDirection={x:1,y:0};score=0;paused=false;running=true;scoreEl.textContent='0';levelEl.textContent='1';statusEl.textContent='O‘YIN DAVOM ETMOQDA';pauseBtn.textContent='Ⅱ PAUZA';placeFood();overlay.classList.add('hidden');clearInterval(timer);timer=setInterval(tick,145);draw();}
+function placeFood(){do{food={x:Math.floor(Math.random()*CELLS),y:Math.floor(Math.random()*CELLS)}}while(snake.some(p=>p.x===food.x&&p.y===food.y));}
+function tick(){if(!running||paused)return;direction=nextDirection;const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};if(head.x<0||head.y<0||head.x>=CELLS||head.y>=CELLS||snake.some((p,i)=>i>0&&p.x===head.x&&p.y===head.y)){gameOver();return;}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('iloncha-best',String(best));}const level=Math.floor(score/50)+1;levelEl.textContent=level;clearInterval(timer);timer=setInterval(tick,Math.max(65,145-(level-1)*10));placeFood();}else snake.pop();draw();}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function draw(){if(!cell)return;const w=cell*CELLS;ctx.clearRect(0,0,w,w);ctx.fillStyle='#101c17';ctx.fillRect(0,0,w,w);ctx.strokeStyle='rgba(171,205,157,.055)';ctx.lineWidth=1;for(let i=0;i<=CELLS;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,w);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(w,i*cell);ctx.stroke();}
+if(food){ctx.fillStyle='#ff765e';ctx.shadowColor='#ff765e';ctx.shadowBlur=14;rounded(food.x*cell+cell*.18,food.y*cell+cell*.18,cell*.64,cell*.64,cell*.3);ctx.shadowBlur=0;ctx.fillStyle='#b6e18b';ctx.fillRect(food.x*cell+cell*.55,food.y*cell+cell*.08,cell*.12,cell*.2);}
+if(snake)snake.forEach((p,i)=>{const inset=i===0?2.2:3.2;ctx.fillStyle=i===0?'#d4f59b':'hsl('+(105-i*2)+',43%,'+(48-i*.35)+'%)';ctx.shadowColor=i===0?'#b8ed80':'transparent';ctx.shadowBlur=i===0?10:0;rounded(p.x*cell+inset,p.y*cell+inset,cell-inset*2,cell-inset*2,cell*.23);ctx.shadowBlur=0;if(i===0){ctx.fillStyle='#203326';const ex=p.x*cell+cell*.5+direction.x*.17*cell,ey=p.y*cell+cell*.38+direction.y*.17*cell;ctx.beginPath();ctx.arc(ex-direction.y*cell*.16,ey+direction.x*cell*.16,cell*.055,0,Math.PI*2);ctx.arc(ex+direction.y*cell*.16,ey-direction.x*cell*.16,cell*.055,0,Math.PI*2);ctx.fill();}});}
+function gameOver(){running=false;clearInterval(timer);statusEl.textContent='O‘YIN TUGADI';overlay.classList.remove('hidden');overlay.querySelector('h1').textContent='O‘YIN TUGADI';overlay.querySelector('p').textContent='Hisobingiz: '+score+' ochko. Yana urinib ko‘ring!';startBtn.textContent='QAYTA O‘YNASH';}
+function setDirection(name){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},d=dirs[name];if(!d||(d.x===-direction.x&&d.y===-direction.y))return;nextDirection=d;}
+function togglePause(){if(!running)return;paused=!paused;pauseBtn.textContent=paused?'▶ DAVOM':'Ⅱ PAUZA';statusEl.textContent=paused?'PAUZA':'O‘YIN DAVOM ETMOQDA';}
+startBtn.addEventListener('click',reset);document.querySelector('#restart').addEventListener('click',reset);pauseBtn.addEventListener('click',togglePause);
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(b.dataset.dir);}));
+window.addEventListener('keydown',e=>{const keys={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(keys[e.key]){e.preventDefault();setDirection(keys[e.key]);}if(e.key===' '){e.preventDefault();togglePause();}});
+let touchStart=null;canvas.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});canvas.addEventListener('touchend',e=>{if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18)setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touchStart=null;},{passive:true});window.addEventListener('resize',resize);resize();
