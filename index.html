@@ -1,23 +1,6 @@
 <!doctype html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#101a16" />
-  <title>SPECIAL FORCES 3D</title>
-</head>
-<body>
-  <div id="game"></div>
-  <div id="hud">
-    <div class="topbar"><div class="brand">SPECIAL <b>FORCES</b><small>3D TRAINING ZONE</small></div><div class="stats"><span>ELIMINATIONS <b id="score">0</b></span><span>HEALTH <b id="health">100</b></span></div></div>
-    <div id="message">MISSIYANI BOSHLANG</div>
-    <div class="crosshair"><i></i><i></i><i></i><i></i></div>
-    <div class="bottom"><div class="ammo">AMMO <b id="ammo">12 / 12</b></div><div class="controls">
-      <div class="move"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div>
-      <div class="actions"><button id="reload">RELOAD</button><button id="shoot">FIRE</button></div>
-    </div></div>
-    <div id="start"><div class="panel"><div class="eyebrow">TACTICAL SIMULATOR</div><h1>SPECIAL<br><em>FORCES 3D</em></h1><p>Maydonga xush kelibsiz, jangchi.</p><button id="startBtn">MISSIYANI BOSHLASH</button><small>WASD — yurish · FIRE — o‘q uzish · RELOAD — qayta o‘qlash</small></div></div>
-  </div>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<html lang="uz"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/><meta name="theme-color" content="#101b16"/><title>ILONCHA — Snake Game</title></head>
+<body><main class="app"><header class="topbar"><div class="brand"><span class="brand-icon">✦</span><div><strong>ILONCHA</strong><small>CLASSIC SNAKE GAME</small></div></div><div class="best">REKORD <b id="best">0</b></div></header>
+<section class="game-card"><div class="score-row"><div><small>HISOB</small><strong id="score">0</strong></div><div class="status" id="status">BOSHLASHGA TAYYOR</div><div class="level"><small>TEZLIK</small><strong id="level">1</strong></div></div>
+<div class="board-wrap"><canvas id="board" aria-label="Iloncha o'yin maydoni"></canvas><div id="overlay" class="overlay"><div class="overlay-box"><div class="snake-mark">●<span>●</span>●</div><h1>ILONCHA</h1><p>Olmalarni yig‘ing va devorlarga urilmang!</p><button id="start">O‘YINNI BOSHLASH</button></div></div></div>
+<div class="mobile-controls"><button class="dir up" data-dir="up">▲</button><div><button class="dir" data-dir="left">◀</button><button class="dir" data-dir="down">▼</button><button class="dir" data-dir="right">▶</button></div></div><div class="actions"><button id="pause">Ⅱ PAUZA</button><button id="restart">↻ QAYTA</button></div></section><footer>Kompyuter: ← ↑ → ↓ yoki WASD &nbsp; • &nbsp; Telefon: tugmalar orqali boshqaring</footer></main><script type="module" src="/src/main.js"></script></body></html>
