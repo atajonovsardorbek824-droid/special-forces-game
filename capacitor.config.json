@@ -1,6 +1,6 @@
 {
-  "appId": "com.sardorbek.specialforces",
-  "appName": "SPECIAL FORCES 3D",
+  "appId": "com.sardorbek.racerush",
+  "appName": "RACE RUSH",
   "webDir": "dist",
   "bundledWebRuntime": false
 }
