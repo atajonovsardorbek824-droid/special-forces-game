@@ -1,17 +1,22 @@
-# SPECIAL FORCES 3D
+# ILONCHA — Snake Game 🐍
 
-3D harbiy nishonga olish o‘yini. Vite + Three.js + Capacitor yordamida Android APK yaratiladi.
+Klassik iloncha o‘yini. Vite + Capacitor yordamida Android APK yaratiladi.
 
-## GitHub orqali APK olish
-1. GitHub repository ichidagi **Actions** bo‘limini oching.
-2. **Build Android APK** workflow tugashini kuting.
-3. Muvaffaqiyatli ishga tushgan workflow ichidagi **Artifacts** bo‘limidan `special-forces-3d-apk` faylini yuklab oling.
-4. ZIP faylni ochib, `app-debug.apk` ni Android telefoningizga o‘rnating.
+## O‘yin
+- Ekrandagi yo‘nalish tugmalari yoki klaviatura orqali boshqarish.
+- Olma yeganda ilon uzayadi va ball oshadi.
+- Rekord telefon xotirasida saqlanadi.
+- Pauza, qayta boshlash va mobil swipe boshqaruvi.
+- Internet talab qilmaydi.
 
-Har safar `main` branchga o‘zgarish yuborilganda APK avtomatik yig‘iladi.
+## APK yuklab olish
+1. GitHub repository ichidagi Actions bo‘limini oching.
+2. Build Iloncha Android APK jarayoni tugashini kuting.
+3. Muvaffaqiyatli workflow ichidagi Artifacts bo‘limidan iloncha-apk ni yuklab oling.
+4. ZIP faylni oching va app-debug.apk faylini Android telefoningizga o‘rnating.
+
+Har bir main branch push avtomatik APK yig‘adi. Yoki Actions ichidan workflow ni qo‘lda ishga tushirishingiz mumkin.
 
 ## Lokal ishga tushirish
-```bash
 npm install
 npm run dev
-```
