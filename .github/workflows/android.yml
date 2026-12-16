@@ -1,4 +1,4 @@
-name: Build Iloncha Android APK
+name: Build BMW E5 Racing APK
 on:
   push:
     branches: [ main ]
@@ -15,26 +15,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Set up JDK
+          cache: npm
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - name: Install dependencies
         run: npm install
-      - name: Build web game
+      - name: Build game
         run: npm run build
-      - name: Add Android platform
-        run: npx cap add android
-      - name: Sync Capacitor
+      - name: Add Android platform if needed
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+      - name: Sync Android
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload installable APK
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: iloncha-apk
+          name: BMW-E5-RACING-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
