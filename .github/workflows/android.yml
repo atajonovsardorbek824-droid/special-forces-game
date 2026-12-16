@@ -1,7 +1,7 @@
-name: Build BMW E5 Racing APK
+name: Build Oson Matematika APK
 on:
   push:
-    branches: [ main ]
+    branches: [ main, math-game ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BMW-E5-RACING-APK
+          name: OSON-MATEMATIKA-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
